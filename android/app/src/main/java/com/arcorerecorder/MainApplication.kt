@@ -15,10 +15,10 @@ class MainApplication : Application(), ReactApplication {
   override val reactNativeHost: ReactNativeHost =
       object : DefaultReactNativeHost(this) {
         override fun getPackages(): List<ReactPackage> =
-            PackageList(this).packages.apply {
-              // Packages that cannot be autolinked yet can be added manually here, for example:
-              // add(MyReactNativePackage())
-            }
+    PackageList(this).packages.apply {
+        // Add custom native packages here
+        add(com.arcorerecorder.arcore.ARCoreRecorderPackage())
+    }
 
         override fun getJSMainModuleName(): String = "index"
 
