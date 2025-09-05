@@ -8,20 +8,20 @@ class ARCoreRecorderModule(private val reactContext: ReactApplicationContext)
   override fun getName() = "ARCoreRecorderModule"
 
   @ReactMethod
-  fun startRecording(viewTag: Int, promise: Promise) {
-    val uiManager = reactContext.getNativeModule(UIManagerModule::class.java)
-    uiManager?.addUIBlock { mgr ->
-      val view = mgr.resolveView(viewTag)
-      if (view is ARCoreRecorderView) {
-        try {
-          view.startRecording()
-          promise.resolve(true)
-        } catch (e: Exception) {
-          promise.reject("E_START", e)
-        }
-      } else promise.reject("E_VIEW", "Not ARCore view")
-    }
+fun startRecording(viewTag: Int, promise: Promise) {
+  val uiManager = reactContext.getNativeModule(UIManagerModule::class.java)
+  uiManager?.addUIBlock { mgr ->
+    val view = mgr.resolveView(viewTag)
+    if (view is ARCoreRecorderView) {
+      try {
+        val path = view.startRecording()
+        promise.resolve(path)
+      } catch (e: Exception) {
+        promise.reject("E_START", e)
+      }
+    } else promise.reject("E_VIEW", "Not ARCore view")
   }
+}
 
   @ReactMethod
   fun stopRecording(viewTag: Int, promise: Promise) {

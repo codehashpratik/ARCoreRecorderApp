@@ -34,24 +34,30 @@ class ARCoreRecorderView @JvmOverloads constructor(
             )
         }
     }
+    private var lastRecording: File? = null
 
-    fun startRecording(): Boolean {
-        val session = arSceneView.session ?: return false
-        val outFile = File(context.getExternalFilesDir(null), genFileName())
-        val cfg = RecordingConfig(session)
-            .setMp4DatasetUri(Uri.fromFile(outFile))
-            .setAutoStopOnPause(true)
+    fun startRecording(): String {
+    val session = arSceneView.session ?: throw Exception("No AR session")
+    val outFile = File(context.getExternalFilesDir(null), genFileName())
+    val cfg = RecordingConfig(session)
+        .setMp4DatasetUri(Uri.fromFile(outFile))
+        .setAutoStopOnPause(true)
+
+    try {
         session.startRecording(cfg)
-        return true
+        lastRecording = outFile
+        return outFile.absolutePath
+    } catch (e: Exception) {
+        e.printStackTrace()
+        throw e
     }
+}
 
-    fun stopRecording(): String {
-        val session = arSceneView.session ?: return ""
-        session.stopRecording()
-        val dir = context.getExternalFilesDir(null) ?: context.filesDir
-        val last = dir.listFiles()?.maxByOrNull { it.lastModified() }
-        return last?.absolutePath ?: ""
-    }
+fun stopRecording(): String {
+    val session = arSceneView.session ?: throw Exception("No AR session")
+    session.stopRecording()
+    return lastRecording?.absolutePath ?: ""
+}
 
     fun getIntrinsics(): Map<String, Any?> {
         // Get the current ARCore frame
